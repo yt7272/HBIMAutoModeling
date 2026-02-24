@@ -99,10 +99,13 @@ if __name__ == '__main__':
 
     # 3. Infer
     print("Running model inference...")
-    dtype = torch.bfloat16 if torch.cuda.get_device_capability()[0] >= 8 else torch.float16
+    if torch.cuda.is_available():
+        dtype = torch.bfloat16 if torch.cuda.get_device_capability()[0] >= 8 else torch.float16
+    else:
+        dtype = torch.float32
     
     with torch.no_grad():
-        with torch.amp.autocast('cuda', dtype=dtype):
+        with torch.amp.autocast('cuda' if torch.cuda.is_available() else 'cpu', dtype=dtype):
             res = model(
                 imgs=imgs, 
                 **conditions
